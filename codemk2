@@ -1,0 +1,99 @@
+// ===== SENSOR PINS (ONLY 3 USED) =====
+#define S2 35
+#define S3 32
+#define S4 18
+
+// ===== MOTOR PINS =====
+#define IN1 27
+#define IN2 26
+#define IN3 25
+#define IN4 33
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(S2, INPUT);
+  pinMode(S3, INPUT);
+  pinMode(S4, INPUT);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  stopBot();
+}
+
+// ===== MAIN LOOP =====
+void loop() {
+  int s2 = digitalRead(S2);
+  int s3 = digitalRead(S3);
+  int s4 = digitalRead(S4);
+
+  Serial.print(s2); Serial.print(" ");
+  Serial.print(s3); Serial.print(" ");
+  Serial.print(s4); Serial.print(" --> ");
+
+  // 🔴 ONLY RUN IF CENTER SENSOR SEES BLACK
+  if (s3 != 0) {
+    Serial.println("STOP");
+    stopBot();
+    delay(100);
+    return;
+  }
+
+  // ===== LINE FOLLOW =====
+  if (s3 == 0) {
+    Serial.println("FORWARD");
+    forward();
+  }
+  else if (s2 == 0) {
+    Serial.println("LEFT");
+    left();
+  }
+  else if (s4 == 0) {
+    Serial.println("RIGHT");
+    right();
+  }
+  else {
+    Serial.println("STOP");
+    stopBot();
+  }
+}
+
+// ===== ULTRA SLOW MOVEMENT =====
+
+void forward() {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);  digitalWrite(IN4, HIGH);
+
+  delay(10);
+  stopBot();
+  delay(100);
+}
+
+void left() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+
+  delay(10);
+  stopBot();
+  delay(120);
+}
+
+void right() {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+
+  delay(10);
+  stopBot();
+  delay(120);
+}
+
+void stopBot() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
